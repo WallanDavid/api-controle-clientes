@@ -2,6 +2,7 @@
 
 API em FastAPI para cadastrar clientes e ordens de serviço, com login por JWT.
 
+[![Testes](https://github.com/WallanDavid/api-controle-clientes/actions/workflows/test.yml/badge.svg)](https://github.com/WallanDavid/api-controle-clientes/actions/workflows/test.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
 > Projeto de estudo. Leia as [limitações](#limitações-conhecidas) antes de publicar na internet.
@@ -21,8 +22,18 @@ python -m venv venv
 source venv/bin/activate      # no Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python -m app.create_db       # cria o banco app.db
+```
+
+Defina a chave que assina os tokens e inicie a API:
+
+```bash
+export SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
 uvicorn app.main:app --reload
 ```
+
+No PowerShell, a primeira linha é `$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"`.
+
+Ao trocar a chave, os tokens já emitidos deixam de valer. Em um servidor, gere a chave uma vez e guarde-a fora do repositório.
 
 ## Uso
 
@@ -52,6 +63,8 @@ curl http://localhost:8000/clientes/ \
 
 Cada usuário vê só os próprios clientes e ordens.
 
+Para rodar os testes, use `python -m pytest`. Eles não mexem no `app.db`.
+
 ## Arquitetura
 
 ```text
@@ -67,10 +80,9 @@ app/
 
 ## Limitações conhecidas
 
-- **A chave que assina os tokens está fixa em `app/auth.py`.** Como o código é público, qualquer pessoa pode forjar um token. Troque-a antes de publicar.
 - Ainda não é possível editar nem apagar clientes e ordens.
-- Cadastrar um e-mail repetido devolve erro 500.
-- Não há testes automatizados nem imagem Docker.
+- O e-mail do cliente é único em todo o sistema: dois usuários não podem cadastrar o mesmo cliente.
+- Não há limite de tentativas de login nem imagem Docker.
 
 ## Licença
 

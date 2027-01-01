@@ -1,11 +1,15 @@
+import os
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from app import models, database
 from sqlalchemy.orm import Session
 
-# Chave secreta para gerar o token (pode trocar por algo mais seguro depois)
-SECRET_KEY = "wallan-super-chave-secreta"
+# Quem tem esta chave consegue criar tokens válidos, por isso ela nunca fica no código.
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError("Defina a variável SECRET_KEY com pelo menos 32 caracteres. Veja o README.")
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

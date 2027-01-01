@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
@@ -44,7 +45,11 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 def criar_cliente(cliente: schemas.ClienteCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     novo_cliente = models.Cliente(**cliente.dict(), owner_id=current_user.id)
     db.add(novo_cliente)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="E-mail já cadastrado.")
     db.refresh(novo_cliente)
     return novo_cliente
 
