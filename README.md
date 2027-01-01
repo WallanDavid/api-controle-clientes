@@ -1,77 +1,77 @@
-# 💼 API de Controle de Clientes
+# api-controle-clientes
 
-![Docker](https://img.shields.io/badge/docker-ready-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.95%2B-brightgreen)
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
-![License](https://img.shields.io/github/license/WallanDavid/api-controle-clientes)
+API em FastAPI para cadastrar clientes e ordens de serviço, com login por JWT.
 
-Sistema de gerenciamento de clientes e ordens de serviço com autenticação JWT. Ideal para portfólio e aplicações reais.
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
----
+> Projeto de estudo. Leia as [limitações](#limitações-conhecidas) antes de publicar na internet.
 
-## 🚀 Tecnologias
+## Demo
 
-- **FastAPI** — API moderna com OpenAPI (Swagger)
-- **JWT Auth** — Login seguro via token
-- **SQLite** — Banco de dados local simples
-- **Docker & Compose** — Containerização rápida
-- **Uvicorn** — Servidor leve e performático
-- **Pydantic v2** — Validação com dataclasses modernas
+Não há versão publicada. Rodando localmente, a documentação interativa fica em http://localhost:8000/docs.
 
----
+## Instalação
 
-## 🔧 Funcionalidades
-
-- Registro e login de usuários
-- Geração e verificação de token JWT
-- CRUD de clientes
-- CRUD de ordens de serviço (vinculadas a clientes)
-- Documentação Swagger gerada automaticamente
-
----
-
-## ▶️ Como rodar com Docker
+Requer Python 3.12.
 
 ```bash
-git clone https://github.com/WallanDavid/api-controle-clientes.git
+git clone https://github.com/WallanDavid/api-controle-clientes
 cd api-controle-clientes
-docker-compose up --build
+python -m venv venv
+source venv/bin/activate      # no Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python -m app.create_db       # cria o banco app.db
+uvicorn app.main:app --reload
 ```
 
-Acesse a documentação em:
-📚 **http://localhost:8000/docs**
+## Uso
 
----
+Em http://localhost:8000/docs, crie um usuário em `POST /users/register`, clique em **Authorize** e entre com ele. Depois disso, as outras rotas ficam liberadas.
 
-## 🧪 Endpoints principais
+Pelo terminal:
 
-| Método | Rota                          | Descrição                      |
-|--------|-------------------------------|--------------------------------|
-| POST   | `/users/register`             | Registro de usuário            |
-| POST   | `/users/login`                | Login e obtenção do token JWT  |
-| GET    | `/clientes/`                  | Lista todos os clientes        |
-| POST   | `/clientes/`                  | Cria um cliente novo           |
-| GET    | `/ordens/`                    | Lista ordens de serviço        |
-| POST   | `/ordens/?cliente_id=1`       | Cria nova ordem p/ cliente     |
+```bash
+curl -X POST http://localhost:8000/users/register \
+  -H "Content-Type: application/json" \
+  -d '{"username": "ana", "password": "troque-esta-senha"}'
 
----
+curl http://localhost:8000/users/login -d "username=ana&password=troque-esta-senha"
 
-## 🔐 Autenticação
+curl http://localhost:8000/clientes/ \
+  -H "Authorization: Bearer SEU_TOKEN" -H "Content-Type: application/json" \
+  -d '{"nome": "Maria", "email": "maria@exemplo.com", "telefone": "27 99999-0000"}'
+```
 
-1. Faça login via `/users/login`
-2. Copie o token retornado
-3. No Swagger, clique em **Authorize** e cole o token com o prefixo:
-   `Bearer <seu_token>`
+| Método | Rota | O que faz |
+|---|---|---|
+| `POST` | `/users/register` | Cria um usuário |
+| `POST` | `/users/login` | Devolve o token, válido por 15 minutos |
+| `GET` e `POST` | `/clientes/` | Lista e cria clientes |
+| `GET` | `/ordens/` | Lista as ordens de serviço |
+| `POST` | `/ordens/?cliente_id=1` | Cria uma ordem para o cliente |
 
----
+Cada usuário vê só os próprios clientes e ordens.
 
-## 🤝 Contribuições
+## Arquitetura
 
-Aberto a melhorias, refatorações e ideias novas.
-Pull Requests são bem-vindos!
+```text
+app/
+  main.py        monta a aplicação
+  routers/       rotas de usuários, clientes e ordens
+  auth.py        senhas com bcrypt e criação do token
+  models.py      tabelas em SQLAlchemy
+  schemas.py     formato das entradas e saídas
+  database.py    conexão com o SQLite
+  create_db.py   cria as tabelas
+```
 
----
+## Limitações conhecidas
 
-## 📄 Licença
+- **A chave que assina os tokens está fixa em `app/auth.py`.** Como o código é público, qualquer pessoa pode forjar um token. Troque-a antes de publicar.
+- Ainda não é possível editar nem apagar clientes e ordens.
+- Cadastrar um e-mail repetido devolve erro 500.
+- Não há testes automatizados nem imagem Docker.
 
-Este projeto está sob a licença MIT.
+## Licença
+
+[MIT](LICENSE)
