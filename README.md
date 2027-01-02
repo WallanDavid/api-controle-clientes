@@ -4,6 +4,7 @@ API em FastAPI para cadastrar clientes e ordens de serviço, com login por JWT.
 
 [![Testes](https://github.com/WallanDavid/api-controle-clientes/actions/workflows/test.yml/badge.svg)](https://github.com/WallanDavid/api-controle-clientes/actions/workflows/test.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![Espelho](https://github.com/WallanDavid/api-controle-clientes/actions/workflows/mirror.yml/badge.svg)](https://gitlab.com/WallanDavid/api-controle-clientes)
 
 > Projeto de estudo. Leia as [limitações](#limitações-conhecidas) antes de publicar na internet.
 
